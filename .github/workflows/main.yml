@@ -9,9 +9,14 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - uses: android-actions/setup-android@v3
       - name: Install NDK and CMake
-        run: sdkmanager "ndk;30.0.16138531" "cmake;3.22.1"
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;30.0.16138531" "cmake;3.22.1" || $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Update NDK version if needed
+        run: |
+          INSTALLED_NDK=$(ls $ANDROID_HOME/ndk | head -n 1)
+          sed -i "s/ndkVersion = .*/ndkVersion = \"$INSTALLED_NDK\"/" app/build.gradle.kts
       - name: Grant execute permission
         run: chmod +x gradlew
       - name: Build Debug APK
